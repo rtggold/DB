@@ -1,0 +1,32 @@
+use SchoolDB
+
+db.Student.insertOne({ RollNo: 1, Name: "Piyush", Class: "TE COMP" });
+db.Student.insertOne({ RollNo: 2, Name: "Abhi", Class: "TE COMP" });
+db.Student.insertOne({ RollNo: 3, Name: "Ashley", Class: "TE COMP" });
+
+
+db.Student.find();               // shows all students
+db.Student.find({ Name: "Abhi" }) // shows only Abhi
+
+
+
+db.Student.updateOne(
+  { RollNo: 2 },                // find student
+  { $set: { Class: "BE COMP" } } // change class
+);
+
+
+db.Student.deleteOne({ RollNo: 3 });
+
+
+db.Student.save({ RollNo: 1, Name: "Piyush Patil", Class: "BE COMP" });
+
+
+db.Student.find({ $and: [ { Class: "TE COMP" }, { RollNo: 2 } ] });
+
+
+
+db.Student.find({ $or: [ { Name: "Piyush" }, { Name: "Abhi" } ] });
+
+
+db.Student.find({ RollNo: { $gt: 1 } });

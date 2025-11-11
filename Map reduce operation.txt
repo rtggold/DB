@@ -1,0 +1,54 @@
+use SchoolDB
+
+db.Student.insertMany([
+  { RollNo: 1, Name: "Piyush", Class: "TE COMP", Marks: 85 },
+  { RollNo: 2, Name: "Abhi", Class: "TE COMP", Marks: 75 },
+  { RollNo: 3, Name: "Ashley", Class: "BE COMP", Marks: 92 },
+  { RollNo: 4, Name: "Kavya", Class: "BE COMP", Marks: 88 },
+  { RollNo: 5, Name: "Riya", Class: "TE COMP", Marks: 79 }
+]);
+
+var mapFunction = function() {
+  emit(this.Class, 1);   // Key: Class name, Value: 1 (count each student)
+};
+
+var reduceFunction = function(key, values) {
+  return Array.sum(values);  // Adds all values for that class
+};
+
+db.Student.mapReduce(
+  mapFunction,
+  reduceFunction,
+  { out: "ClassWiseCount" }   // store result in new collection
+);
+
+db.ClassWiseCount.find();
+
+
+{ "_id": "BE COMP", "value": 2 }
+{ "_id": "TE COMP", "value": 3 }
+
+var mapMarks = function() {
+  emit(this.Class, this.Marks);
+};
+
+
+var reduceMarks = function(key, values) {
+  return Array.avg(values);
+};
+
+
+db.Student.mapReduce(
+  mapMarks,
+  reduceMarks,
+  { out: "AverageMarksPerClass" }
+);
+
+
+db.AverageMarksPerClass.find();
+
+
+{ "_id": "BE COMP", "value": 90 }
+{ "_id": "TE COMP", "value": 79.67 }
+
+

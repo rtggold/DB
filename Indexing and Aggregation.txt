@@ -1,0 +1,39 @@
+use SchoolDB
+
+db.Student.insertMany([
+  { RollNo: 1, Name: "Piyush", Class: "TE COMP", Marks: 85, City: "Pune" },
+  { RollNo: 2, Name: "Abhi", Class: "TE COMP", Marks: 75, City: "Mumbai" },
+  { RollNo: 3, Name: "Ashley", Class: "TE COMP", Marks: 92, City: "Pune" },
+  { RollNo: 4, Name: "Kavya", Class: "BE COMP", Marks: 88, City: "Nashik" },
+  { RollNo: 5, Name: "Riya", Class: "BE COMP", Marks: 79, City: "Mumbai" }
+]);
+
+
+db.Student.aggregate([
+  { $group: { _id: null, AverageMarks: { $avg: "$Marks" } } }
+]);
+
+
+db.Student.aggregate([
+  { $group: { _id: "$Class", AvgMarks: { $avg: "$Marks" } } }
+]);
+
+
+db.Student.aggregate([
+  { $group: { _id: "$City", Count: { $sum: 1 } } }
+]);
+
+
+db.Student.aggregate([
+  { $match: { Marks: { $gt: 80 } } },
+  { $sort: { Marks: -1 } }
+]);
+
+
+db.Student.createIndex({ Name: 1 });
+
+db.Student.createIndex({ Class: 1, Marks: -1 });
+
+db.Student.getIndexes();
+
+db.Student.dropIndex("Name_1");

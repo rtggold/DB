@@ -1,0 +1,39 @@
+CREATE TABLE Stud_Marks (name VARCHAR2(30), total_marks NUMBER);
+
+
+    CREATE OR REPLACE PROCEDURE proc_Grade(p_name IN VARCHAR2, p_total_marks IN NUMBER)
+AS
+    v_category VARCHAR2(30);
+BEGIN
+    IF p_total_marks BETWEEN 990 AND 1500 THEN
+        v_category := 'Distinction';
+    ELSIF p_total_marks BETWEEN 900 AND 989 THEN
+        v_category := 'First Class';
+    ELSIF p_total_marks BETWEEN 825 AND 899 THEN
+        v_category := 'Higher Second Class';
+    ELSE
+        v_category := 'Fail / Below Criteria';
+    END IF;
+DBMS_OUTPUT.PUT_LINE('Student Name: ' || p_name);
+    DBMS_OUTPUT.PUT_LINE('Total Marks: ' || p_total_marks);
+    DBMS_OUTPUT.PUT_LINE('Category: ' || v_category);
+END;
+
+/
+INSERT INTO Stud_Marks VALUES ('Sakshi', 1200);
+INSERT INTO Stud_Marks VALUES ('Riya', 950);
+INSERT INTO Stud_Marks VALUES ('Aarav', 860);
+INSERT INTO Stud_Marks VALUES ('Neha', 700);
+COMMIT;
+
+SET SERVEROUTPUT ON;
+
+BEGIN
+    FOR rec IN (SELECT * FROM Stud_Marks) LOOP
+        proc_Grade(rec.name, rec.total_marks);
+        DBMS_OUTPUT.PUT_LINE('---------------------------');
+    END LOOP;
+END;
+/
+
+

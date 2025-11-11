@@ -1,0 +1,84 @@
+#join queries
+Write at least 10 SQL queries for suitable database application using SQL DML statements.
+SQL> CREATE TABLE Student2 ( student_id INT PRIMARY KEY, name VARCHAR(10), age INT, dept
+VARCHAR(10) );
+T
+SQL> CREATE TABLE Enrollment2 ( enroll_id INT PRIMARY KEY, student_id INT, course_name
+VARCHAR(10), marks INT, FOREIGN KEY (student_id) REFERENCES Student2(student_id) );
+
+SQL> INSERT INTO Student2 VALUES (1, 'Amit', 20, 'Computer');
+
+SQL> INSERT INTO Student2 VALUES (2, 'Sneha', 21, 'IT');
+
+SQL> INSERT INTO Student2 VALUES (3, 'Rahul', 22, 'EXTC')
+
+SQL> INSERT INTO Student2 VALUES (4, 'Pooja', 23, 'Computer');
+
+SQL> INSERT INTO Enrollment2 VALUES (101, 1, 'SQL', 85);
+
+SQL> INSERT INTO Enrollment2 VALUES (103, 2, 'SQL', 92);
+
+SQL> INSERT INTO Enrollment2 VALUES (104, 3, 'Java', 66);
+
+SQL> INSERT INTO Enrollment2 VALUES (105, 4, 'Python', 88);
+
+SQL> select*from Student2;
+
+SQL> select*from enrollment2;
+
+SQL> --1. Display all students and their enrolled courses.
+SQL> select enrollment2.course_name,student2.name from student2
+  inner join enrollment2
+  on student2.student_id = enrollment2.student_id;
+
+SQL> --2. List students who have scored more than 80 marks in any course.
+SQL> select name
+  from student2
+  where student_id in(select student_id
+  from enrollment2
+  where marks>80);
+
+SQL> --3. Find students who are not enrolled in any course.
+SQL>INSERT INTO Student2 VALUES (5, ‘Shivay’, 23, ‘EXTC’);
+
+INSERT INTO Enrollment2 VALUES (106, 5, ‘ ’, null);
+
+SQL> select s.student_id,s.name
+  from student2 s
+  left join enrollment2 e on s.student_id =e.student_id
+  where e.student_id is null;
+
+SQL> --4. Display the highest marks obtained in the SQL course.
+SQL> select max(marks)as highest_marks
+  from enrollment2
+  where course_name = 'sql';
+
+-- 5.highest in python
+SQL> select s.name,s.dept,e.marks
+  from student2 s
+  join enrollment2 e on s.student_id =e.student_id
+  where e.course_name = 'python'
+  and e.marks =(select max(marks)
+  from enrollment2
+  where course_name ='python');
+
+SQL> --.6 List all departments and average marks scored by their students.
+SQL> select s.dept ,avg(e.marks)as avg_marks
+  from student2 s
+  join enrollment2 e on s.student_id = e.student_id
+  group by s.dept;
+
+SQL> select distinct s.name
+  from student2 s
+  join enrollment2 e on s.student_id = e.student_id
+  where e.course_name = 'java';
+
+SQL> select s.name,count(e.course_name) as total_courses
+  from student2 s
+  left join enrollment2 e on s.student_id = e.student_id
+  group by s.name;
+SQL--9. max marks of all
+SQL> select s.name ,max(e.marks) as max_marks
+  from student2 s
+  join enrollment2 e on e.student_id =e.student_id
+  group by s.name;

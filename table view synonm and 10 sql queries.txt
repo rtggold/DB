@@ -1,0 +1,98 @@
+  -- 1. Create a SEQUENCE (for auto-generating Student IDs)
+CREATE SEQUENCE seq_student_id
+START WITH 1001
+INCREMENT BY 1;
+
+-- 2. Create a TABLE: STUDENTS
+CREATE TABLE students (
+    student_id NUMBER PRIMARY KEY,
+    first_name VARCHAR2(50) NOT NULL,
+    last_name VARCHAR2(50),
+    dob DATE,
+    email VARCHAR2(100) UNIQUE,
+    phone VARCHAR2(15),
+    course_id NUMBER,
+    CONSTRAINT chk_phone CHECK (LENGTH(phone) >= 10)
+);
+
+-- 3. Create a TABLE: COURSES
+CREATE TABLE courses (
+    course_id NUMBER PRIMARY KEY,
+    course_name VARCHAR2(100) NOT NULL,
+    duration_months NUMBER(3),
+    fee NUMBER(8,2)
+);
+
+-- 4. Create a TABLE: ENROLLMENTS
+CREATE TABLE enrollments (
+    enroll_id NUMBER PRIMARY KEY,
+    student_id NUMBER REFERENCES students(student_id),
+    course_id NUMBER REFERENCES courses(course_id),
+    enroll_date DATE DEFAULT SYSDATE
+);
+
+-- 5. Create an INDEX on STUDENT last name for faster search
+CREATE INDEX idx_student_lastname
+ON students (last_name);
+
+-- 6. Create a VIEW to show student details with course name
+CREATE OR REPLACE VIEW vw_student_details AS
+SELECT s.student_id, 
+       s.first_name || ' ' || s.last_name AS full_name,
+       c.course_name, 
+       s.email, 
+       s.phone
+FROM students s
+JOIN courses c ON s.course_id = c.course_id;
+
+-- 7. Create a SYNONYM for the view (shortcut name)
+CREATE SYNONYM student_view FOR vw_student_details;
+
+
+
+B)-- 1. Insert sample data into COURSES
+INSERT INTO courses VALUES (1, 'Computer Science', 36, 150000);
+INSERT INTO courses VALUES (2, 'Business Management', 24, 120000);
+INSERT INTO courses VALUES (3, 'Graphic Design', 18, 100000);
+
+-- 2. Insert sample data into STUDENTS using SEQUENCE
+INSERT INTO students VALUES (seq_student_id.NEXTVAL, 'John', 'Doe', TO_DATE('2000-05-10','YYYY-MM-DD'), 'john.doe@gmail.com', '9876543210', 1);
+INSERT INTO students VALUES (seq_student_id.NEXTVAL, 'Emma', 'Watson', TO_DATE('1999-08-15','YYYY-MM-DD'), 'emma.watson@gmail.com', '9123456780', 2);
+
+-- 3. Insert data into ENROLLMENTS
+INSERT INTO enrollments VALUES (101, 1001, 1, SYSDATE);
+INSERT INTO enrollments VALUES (102, 1002, 2, SYSDATE);
+
+-- 4. Display all students with their course names (using VIEW)
+SELECT * FROM student_view;
+
+-- 5. Find all students enrolled in "Computer Science"
+SELECT s.first_name, s.last_name
+FROM students s
+JOIN courses c ON s.course_id = c.course_id
+WHERE c.course_name = 'Computer Science';
+
+-- 6. Update a student’s phone number
+UPDATE students
+SET phone = '9998887776'
+WHERE student_id = 1001;
+
+-- 7. Delete a student record
+DELETE FROM students
+WHERE student_id = 1002;
+
+-- 8. List all courses with fees greater than 1 lakh
+SELECT * FROM courses
+WHERE fee > 100000;
+
+-- 9. Count number of students per course
+SELECT c.course_name, COUNT(s.student_id) AS total_students
+FROM courses c
+LEFT JOIN students s ON c.course_id = s.course_id
+GROUP BY c.course_name;
+
+-- 10. Show the oldest student
+SELECT first_name, last_name, dob
+FROM students
+WHERE dob = (SELECT MIN(dob) FROM students);
+

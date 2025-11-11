@@ -1,0 +1,49 @@
+SQL> CREATE TABLE borrower(roll_no NUMBER , name VARCHAR2(25), dateofissue DATE,name_of_book VARCHAR2(30), status VARCHAR2(20));
+
+SQL> CREATE TABLE fine(roll_no NUMBER,date_of_return DATE,amt NUMBER);
+
+SQL> INSERT INTO borrower VALUES(11,'ANJALI',TO_DATE('01-08-2023','DD-MM-YYYY'),'OPERATING SYSTEM','ISSUED');
+
+SQL> INSERT INTO borrower VALUES(12,'HARSHADA',TO_DATE('15-10-2023','DD-MM-YYYY'),'DATA STRUCTURE','ISSUED');
+
+SQL> INSERT INTO borrower VALUES(13,'AJAY',TO_DATE('24-08-2023','DD-MM-YYYY'),'DATABASE MANAGEMENT SYSTEM','ISSUED');
+
+SQL> INSERT INTO borrower VALUES(14,'ABHISHEK',TO_DATE('26-08-2023','DD-MM-YYYY'),'COMPUTER NETWORK','ISSUED');
+
+SQL> INSERT INTO borrower VALUES(15,'JECITA',TO_DATE('09-09-2023','DD-MM-YYYY'),'DISCRETE MATHEMATICS','ISSUED');
+
+SQL> SET SERVEROUT ON
+
+SQL> SET VERIFY OFF SQL>
+DECLARE
+i_roll_no NUMBER;
+name_of_book VARCHAR2(25);
+no_of_days NUMBER;
+return_date DATE := TO_DATE(SYSDATE,'DD-MM-YYYY');
+temp NUMBER;
+doi DATE;
+fine NUMBER;
+
+BEGIN
+i_roll_no := &i_roll_no;
+name_of_book := '&nameofbook';
+SELECT to_date(borrower.dateofissue,'DD-MM-YYYY') INTO doi FROM borrower WHERE
+borrower.roll_no = i_roll_no AND borrower.name_of_book = name_of_book;
+no_of_days := return_date-doi;
+dbms_output.put_line(no_of_days);
+IF (no_of_days >15 AND no_of_days <=30) THEN
+fine := 5*no_of_days;
+ELSIF (no_of_days>30 ) THEN
+temp := no_of_days-30;
+fine := 150 + temp*50;
+END IF;
+dbms_output.put_line(fine);
+INSERT INTO fine VALUES(i_roll_no,return_date,fine);
+UPDATE borrower SET status = 'RETURNED' WHERE borrower.roll_no = i_roll_no;
+END;
+/
+
+
+12
+DATA STRUCTURE
+SQL> select * from borrower;

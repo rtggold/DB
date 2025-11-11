@@ -1,0 +1,30 @@
+CREATE TABLE areas (
+    radius NUMBER(5),
+    area   NUMBER(10,2)
+);
+
+
+
+DECLARE
+    v_radius NUMBER(5);
+    v_area   NUMBER(10,2);
+BEGIN
+    -- Loop through radius values from 5 to 9
+    FOR v_radius IN 5..9 LOOP
+        v_area := 3.14159 * v_radius * v_radius; -- Formula for area of circle
+        
+        -- Insert radius and area into the table
+        INSERT INTO areas (radius, area)
+        VALUES (v_radius, v_area);
+    END LOOP;
+    
+    -- Commit the changes to save data
+    COMMIT;
+    
+    DBMS_OUTPUT.PUT_LINE('Areas inserted successfully!');
+END;
+/
+
+
+
+SELECT * FROM areas;

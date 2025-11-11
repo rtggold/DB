@@ -1,0 +1,55 @@
+CREATE TABLE Libraree (
+    Book_ID NUMBER PRIMARY KEY,
+    Book_Name VARCHAR2(100),
+    Author_Name VARCHAR2(100),
+    Price NUMBER
+);
+
+CREATE TABLE Libraree_Audit (
+    Audit_ID NUMBER,
+    Book_ID NUMBER,
+    Book_Name VARCHAR2(100),
+    Author_Name VARCHAR2(100),
+    Price NUMBER,
+    Operation_Type VARCHAR2(10),
+    Operation_Date DATE
+);
+
+CREATE OR REPLACE TRIGGER trg_Library_Audit
+AFTER UPDATE OR DELETE ON Library
+FOR EACH ROW
+BEGIN
+    INSERT INTO Library_Audit
+    (Book_ID, Book_Name, Author_Name, Price, Operation_Type, Operation_Date)
+    VALUES
+    (:OLD.Book_ID, :OLD.Book_Name, :OLD.Author_Name, :OLD.Price,
+     CASE
+         WHEN UPDATING THEN 'UPDATE'
+         WHEN DELETING THEN 'DELETE'
+     END,
+     SYSDATE);
+END;
+/
+
+CREATE OR REPLACE TRIGGER trg_Library_Stmt
+BEFORE UPDATE OR DELETE ON Library
+BEGIN
+    DBMS_OUTPUT.PUT_LINE('Library table is being modified by user: ' || USER);
+END;
+/
+
+INSERT INTO Library VALUES (1, 'DBMS Concepts', 'Korth', 500);
+INSERT INTO Library VALUES (2, 'Let Us C', 'Yashwant Kanetkar', 350);
+COMMIT;
+
+UPDATE Libraree
+SET Price = 600
+WHERE Book_ID = 1;
+
+
+DELETE FROM Libraree
+WHERE Book_ID = 2;
+
+SELECT * FROM Libraree_Audit;
+
+
